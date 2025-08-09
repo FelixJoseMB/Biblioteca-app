@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+
+{% block title %}Gestión de Libros{% endblock %}
+
+{% block content %}
+<div class="books-container">
+    <section class="book-actions">
+        <h2>Acciones</h2>
+        
+        <div class="action-card" data-test-id="add-book-section">
+            <h3>Agregar Nuevo Libro</h3>
+            <form method="POST" id="add-book-form" data-test-id="add-book-form">
+                <div class="form-group">
+                    <label for="titulo">Título:</label>
+                    <input type="text" id="titulo" name="titulo" required
+                           data-test-id="title-input" placeholder="Cien años de soledad">
+                </div>
+                
+                <div class="form-group">
+                    <label for="autor">Autor:</label>
+                    <input type="text" id="autor" name="autor" required
+                           data-test-id="author-input" placeholder="Gabriel García Márquez">
+                </div>
+                
+                <div class="form-group">
+                    <label for="isbn">ISBN:</label>
+                    <input type="text" id="isbn" name="isbn" required
+                           data-test-id="isbn-input" placeholder="978-0307474728">
+                </div>
+                
+                <button type="submit" class="btn btn-success" data-test-id="submit-book-button">
+                    Agregar Libro
+                </button>
+            </form>
+        </div>
+        
+        <div class="action-card" data-test-id="search-section">
+            <h3>Buscar Libros</h3>
+            <form method="POST" id="search-form" data-test-id="search-form">
+                <div class="form-group">
+                    <input type="text" name="busqueda" 
+                           data-test-id="search-input" placeholder="Buscar por título o autor">
+                    <button type="submit" class="btn btn-secondary" data-test-id="search-button">
+                        Buscar
+                    </button>
+                </div>
+            </form>
+        </div>
+    </section>
+    
+    <section class="books-list">
+        <h2>Listado de Libros</h2>
+        
+        {% if libros %}
+        <table id="books-table" data-test-id="books-table">
+            <thead>
+                <tr>
+                    <th>Título</th>
+                    <th>Autor</th>
+                    <th>ISBN</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for libro in libros %}
+                <tr data-test-id="book-row-{{ libro.id }}">
+                    <td data-test-id="book-title">{{ libro.titulo }}</td>
+                    <td data-test-id="book-author">{{ libro.autor }}</td>
+                    <td data-test-id="book-isbn">{{ libro.isbn }}</td>
+                    <td class="actions">
+                        <a href="{{ url_for('editar_libro', id=libro.id) }}" 
+                           class="btn btn-edit" data-test-id="edit-button-{{ libro.id }}">
+                            Editar
+                        </a>
+                        <form action="{{ url_for('eliminar_libro', id=libro.id) }}" 
+                              method="POST" class="delete-form"
+                              data-test-id="delete-form-{{ libro.id }}" onsubmit="return confirm('¿Eliminar este libro?');">
+                            <button type="submit" class="btn btn-danger" 
+                                    data-test-id="delete-button-{{ libro.id }}">
+                                Eliminar
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <p class="no-books" data-test-id="no-books-message">No hay libros registrados.</p>
+        {% endif %}
+    </section>
+</div>
+{% endblock %}
